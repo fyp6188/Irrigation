@@ -5,10 +5,14 @@
  * Usage:
  *   node tools/seed-firestore-release.js
  */
+const path = require('path');
+const hostRoot = path.join(__dirname, '..', 'desktop', 'Windows10Plus');
+module.paths.unshift(path.join(hostRoot, 'node_modules'));
+
 const { initializeApp } = require('firebase/app');
 const { getFirestore, doc, setDoc } = require('firebase/firestore');
 
-const firebaseConfig = require('../desktop/Windows10Plus/firebase-config.js');
+const firebaseConfig = require(path.join(hostRoot, 'firebase-config.js'));
 
 const WIN = {
   enabled: true,

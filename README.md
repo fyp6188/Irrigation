@@ -83,6 +83,28 @@ npm run dist:win:installer
 
 Chrome/Edge block fully silent private extension installs without enterprise policy / Web Store — this is the supported path closest to IDM/Foxit for a private helper.
 
+## Releases (auto-update)
+
+Repo: [fyp6188/Irrigation](https://github.com/fyp6188/Irrigation/releases)
+
+| Build | Tag | Setup |
+|-------|-----|--------|
+| Win10 / 11 | [`win-v1.0.0`](https://github.com/fyp6188/Irrigation/releases/tag/win-v1.0.0) | [Irrigation-Setup-1.0.0.exe](https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.0/Irrigation-Setup-1.0.0.exe) |
+| Win7 / 8 | [`legacy-v1.0.0`](https://github.com/fyp6188/Irrigation/releases/tag/legacy-v1.0.0) | [Irrigation-Legacy-Setup-1.0.0-x64.exe](https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.0/Irrigation-Legacy-Setup-1.0.0-x64.exe) |
+
+Auto-update (packaged Setup only):
+
+1. App reads Firestore `config/irrigationDesktopRelease` (Win10) or `config/irrigationDesktopReleaseLegacy`
+2. If remote `version` > local → downloads from `feedUrl` (`latest.yml` + Setup.exe)
+3. Installs and restarts (same flow as Power FIR)
+
+Seed / refresh Firestore docs after publishing a release:
+
+```bash
+cd desktop/Windows10Plus
+node ../../tools/seed-firestore-release.js
+```
+
 ## Firebase
 
-Host apps ship with the same web config pattern as PVPN (`firebase-config.js`). Point both Win10+ and Legacy at your project before shipping builds.
+Host apps use `firebase-config.js` (same project pattern as PVPN). Update docs are **Irrigation-specific** so they do not clash with Power FIR `desktopRelease`.
