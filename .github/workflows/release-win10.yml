@@ -1,0 +1,58 @@
+name: Release Win10 Setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version (package.json should match)
+        required: true
+        default: '1.0.1'
+      tag:
+        description: Release tag
+        required: true
+        default: 'win-v1.0.1'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build extension (unpacked + use committed CRX)
+        working-directory: extension
+        run: |
+          npm ci
+          npm run build
+          if (-not (Test-Path "crx-out/irrigation-extension.crx")) { throw "Missing committed crx-out/irrigation-extension.crx" }
+
+      - name: Install desktop deps
+        working-directory: desktop/Windows10Plus
+        run: npm ci
+
+      - name: Build NSIS Setup
+        working-directory: desktop/Windows10Plus
+        run: npm run dist:win:installer
+
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ inputs.tag }}"
+          gh release view $tag -R ${{ github.repository }} 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag -R ${{ github.repository }} --title "Irrigation Win10/11 ${{ inputs.version }}" --notes "Irrigation Setup (Win10/11) auto-built." --latest
+          }
+
+      - name: Upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: desktop/Windows10Plus/dist
+        run: |
+          $tag = "${{ inputs.tag }}"
+          gh release upload $tag "Irrigation-Setup-${{ inputs.version }}.exe" "Irrigation-Setup-${{ inputs.version }}.exe.blockmap" latest.yml -R ${{ github.repository }} --clobber

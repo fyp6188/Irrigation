@@ -1,6 +1,8 @@
 node_modules/
 dist/
-crx-out/
+crx-out/unpacked/
+crx-out/unpacked.crx
+crx-out/key.pem
 *.log
 .DS_Store
 Thumbs.db
