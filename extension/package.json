@@ -1,0 +1,14 @@
+{
+  "name": "irrigation-extension",
+  "private": true,
+  "version": "1.0.0",
+  "description": "eAbiana Irrigation Chrome Extension — Form A bulk Update Khata",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "clean": "node tools/build.mjs --clean-only"
+  },
+  "devDependencies": {
+    "fs-extra": "^11.3.0",
+    "javascript-obfuscator": "^4.1.1"
+  }
+}

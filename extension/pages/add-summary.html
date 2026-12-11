@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Occupier — Run Report</title>
+  <style>
+    :root {
+      --green: #219564;
+      --blue: #035acb;
+      --red: #c0392b;
+      --text: #2f4050;
+      --muted: #5a6d7e;
+      --bg: #f4f8fb;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(160deg, #e8f2ea 0%, #eef4fb 45%, #f7f9fc 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .sub {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid #d5e0e8;
+      border-radius: 10px;
+      padding: 12px 16px;
+      min-width: 120px;
+    }
+    .stat b {
+      display: block;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    .stat span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    section {
+      background: var(--card);
+      border: 1px solid #d5e0e8;
+      border-radius: 12px;
+      padding: 16px 18px 18px;
+      margin-bottom: 16px;
+    }
+    section h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    section.skipped h2 { color: var(--red); }
+    section.helped h2 { color: var(--blue); }
+    section.done h2 { color: var(--green); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid #e6eef3;
+      vertical-align: top;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+    .reason {
+      color: #7a3b32;
+      font-size: 12px;
+    }
+    .foot {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Add Occupier — Run Report</h1>
+    <p class="sub" id="meta">Loading…</p>
+    <div class="stats" id="stats"></div>
+    <section class="skipped">
+      <h2>Nahi hui / Skip (reh gayi)</h2>
+      <div id="skipped"></div>
+    </section>
+    <section class="helped">
+      <h2>Aap ke hath se (your help)</h2>
+      <div id="helped"></div>
+    </section>
+    <section class="done">
+      <h2>Auto saved</h2>
+      <div id="done"></div>
+    </section>
+    <p class="foot">Irrigation Extension · Ctrl+Shift+F2 Add Occupier</p>
+  </div>
+  <script src="add-summary.js"></script>
+</body>
+</html>

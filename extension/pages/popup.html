@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Irrigation Extension</title>
+  <style>
+    :root {
+      --green: #219564;
+      --blue: #035acb;
+      --bg: #f4f8fb;
+      --text: #2f4050;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 300px;
+      font-family: "Open Sans", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .head {
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: #fff;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .head small {
+      display: block;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 4px;
+      font-size: 12px;
+    }
+    .body { padding: 14px 16px 16px; }
+    p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid #c5d6c9;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #4a5d73;
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    Irrigation Extension
+    <small>eAbiana · Girdawri helpers</small>
+  </div>
+  <div class="body">
+    <p><strong>Update / Delete Khata</strong> — Ctrl+Shift+F1</p>
+    <ol>
+      <li>Filter village → Show All / Collect Links</li>
+      <li>Start Update or Start Delete → check rows → confirm</li>
+      <li>Delete: site Yes modal per row · Offline → Resume</li>
+    </ol>
+    <p style="margin-top:12px"><strong>Add Occupier</strong> — Ctrl+Shift+F2</p>
+    <ol>
+      <li>Select admin (Village tak) — extension detects changes</li>
+      <li>Paste Excel → Parse → Start Selected</li>
+      <li>Fail → 3 tries · offline pause · 3rd try 15s your help · else skip</li>
+      <li>End report tab: skipped + your-help entries</li>
+    </ol>
+    <div class="badge" id="ver">v—</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

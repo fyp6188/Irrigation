@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Irrigation Extension",
+  "version": "1.1.0",
+  "description": "eAbiana Girdawri helpers — bulk Update Khata + Add Occupier from Excel paste.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "pages/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    },
+    "default_title": "Irrigation Extension"
+  },
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://eabiana-irrigation.punjab.gov.pk/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://eabiana-irrigation.punjab.gov.pk/PL/Irrigation/FormA.aspx*",
+        "https://eabiana-irrigation.punjab.gov.pk/PL/Irrigation/FormA.aspx"
+      ],
+      "js": ["scripts/forma-bulk.js", "scripts/forma-add.js"],
+      "css": ["styles/hud.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["scripts/page-bridge.js"],
+      "matches": ["https://eabiana-irrigation.punjab.gov.pk/*"]
+    }
+  ]
+}

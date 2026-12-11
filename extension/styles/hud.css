@@ -1,0 +1,425 @@
+/* Match eAbiana greens / blues — hidden until shortcut */
+#irr-bulk-hud,
+#irr-add-hud {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2147483646;
+  font-family: "Open Sans", Tahoma, Arial, sans-serif;
+  direction: ltr;
+  min-width: 280px;
+  max-width: 360px;
+  background: #fff;
+  border: 1px solid #c5d6c9;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+#irr-add-hud {
+  top: 12px;
+  left: auto;
+  right: 12px;
+}
+
+#irr-bulk-hud.irr-hud-visible,
+#irr-add-hud.irr-hud-visible {
+  display: block;
+}
+
+#irr-bulk-hud.irr-hud-picking,
+#irr-add-hud.irr-hud-picking {
+  max-width: 420px;
+  width: min(420px, calc(100vw - 24px));
+}
+
+#irr-bulk-hud .irr-hud-head,
+#irr-add-hud .irr-hud-head {
+  background: linear-gradient(135deg, #219564 0%, #035acb 100%);
+  color: #fff;
+  padding: 10px 12px;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#irr-bulk-hud .irr-hud-body,
+#irr-add-hud .irr-hud-body {
+  padding: 10px 12px 12px;
+  background: #f4f8fb;
+}
+
+#irr-bulk-hud .irr-hud-status,
+#irr-add-hud .irr-hud-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f4050;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+#irr-bulk-hud .irr-hud-progress,
+#irr-add-hud .irr-hud-progress {
+  font-size: 12px;
+  color: #4a5d73;
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+  line-height: 1.45;
+  max-height: 7.5em;
+  overflow-y: auto;
+}
+
+#irr-bulk-hud .irr-hud-actions,
+#irr-add-hud .irr-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#irr-bulk-hud button,
+#irr-add-hud button {
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#irr-bulk-hud .irr-btn-start,
+#irr-bulk-hud .irr-btn-resume,
+#irr-add-hud .irr-btn-start,
+#irr-add-hud .irr-btn-resume,
+#irr-add-hud .irr-btn-parse {
+  background: #219564;
+  color: #fff;
+}
+
+#irr-bulk-hud .irr-btn-delete {
+  background: #c0392b;
+  color: #fff;
+  flex: 1 1 46%;
+}
+
+#irr-bulk-hud .irr-btn-confirm-delete {
+  background: #c0392b !important;
+  color: #fff;
+}
+
+#irr-add-hud .irr-btn-parse {
+  background: #035acb;
+  flex: 1 1 46%;
+}
+
+#irr-bulk-hud .irr-btn-collect {
+  background: #035acb;
+  color: #fff;
+  flex: 1 1 46%;
+}
+
+#irr-bulk-hud .irr-btn-pages {
+  background: #219564;
+  color: #fff;
+  flex: 1 1 46%;
+}
+
+#irr-bulk-hud .irr-hud-hint,
+#irr-add-hud .irr-hud-hint {
+  font-size: 11px;
+  color: #6a7a8a;
+  margin-top: 8px;
+}
+
+#irr-add-hud .irr-admin-banner {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 7px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border: 1px solid #d5e0e8;
+  background: #fff;
+  color: #2f4050;
+}
+
+#irr-add-hud .irr-admin-banner.irr-admin-wait {
+  border-color: #f0c36d;
+  background: #fff8e8;
+  color: #7a5a10;
+}
+
+#irr-add-hud .irr-admin-banner.irr-admin-ready {
+  border-color: #9fd6b5;
+  background: #eef9f2;
+  color: #1a5c3a;
+}
+
+#irr-add-hud .irr-admin-wait-note {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a5d73;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+#irr-add-hud .irr-paste-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f4050;
+  margin-bottom: 6px;
+}
+
+#irr-add-hud .irr-add-textarea {
+  width: 100%;
+  min-height: 90px;
+  max-height: 160px;
+  resize: vertical;
+  border: 1px solid #d5e0e8;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 11px;
+  font-family: Consolas, "Courier New", monospace;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+  background: #fff;
+  color: #2f4050;
+}
+
+#irr-bulk-hud .irr-hud-pick,
+#irr-add-hud .irr-hud-pick {
+  margin-top: 4px;
+}
+
+#irr-bulk-hud .irr-pick-toolbar,
+#irr-add-hud .irr-pick-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+#irr-bulk-hud .irr-btn-select-all,
+#irr-add-hud .irr-btn-select-all {
+  background: #035acb;
+  color: #fff;
+}
+
+#irr-bulk-hud .irr-btn-unselect-all,
+#irr-add-hud .irr-btn-unselect-all {
+  background: #6d7077;
+  color: #fff;
+}
+
+#irr-bulk-hud .irr-pick-count,
+#irr-add-hud .irr-pick-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f4050;
+  margin-left: auto;
+}
+
+#irr-bulk-hud .irr-pick-list,
+#irr-add-hud .irr-pick-list {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid #d5e0e8;
+  border-radius: 6px;
+  background: #fff;
+  margin-bottom: 8px;
+}
+
+#irr-bulk-hud .irr-pick-row,
+#irr-add-hud .irr-pick-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-bottom: 1px solid #eef2f5;
+  cursor: pointer;
+  font-size: 12px;
+  color: #2f4050;
+  margin: 0;
+}
+
+#irr-bulk-hud .irr-pick-row:last-child,
+#irr-add-hud .irr-pick-row:last-child {
+  border-bottom: none;
+}
+
+#irr-bulk-hud .irr-pick-row:hover,
+#irr-add-hud .irr-pick-row:hover {
+  background: #f0f7f3;
+}
+
+#irr-bulk-hud .irr-pick-row input[type="checkbox"],
+#irr-add-hud .irr-pick-row input[type="checkbox"] {
+  margin-top: 2px;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+#irr-bulk-hud .irr-pick-main,
+#irr-add-hud .irr-pick-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#irr-bulk-hud .irr-pick-title,
+#irr-add-hud .irr-pick-title {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#irr-bulk-hud .irr-pick-num,
+#irr-add-hud .irr-pick-num {
+  color: #035acb;
+}
+
+#irr-bulk-hud .irr-pick-sub,
+#irr-add-hud .irr-pick-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6a7a8a;
+  line-height: 1.3;
+}
+
+#irr-bulk-hud .irr-pick-actions,
+#irr-add-hud .irr-pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#irr-bulk-hud .irr-btn-confirm-start,
+#irr-add-hud .irr-btn-confirm-start {
+  background: #219564;
+  color: #fff;
+  flex: 1 1 auto;
+}
+
+#irr-bulk-hud .irr-btn-cancel-pick,
+#irr-add-hud .irr-btn-cancel-pick {
+  background: #c0392b;
+  color: #fff;
+}
+
+/* Near site pagination */
+#irr-show-all-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 12px 0 0;
+  vertical-align: middle;
+}
+
+#irr-show-all-btn,
+#irr-collect-links-btn {
+  border: none;
+  border-radius: 5px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: "Open Sans", Tahoma, Arial, sans-serif;
+  color: #fff;
+}
+
+#irr-show-all-btn {
+  background: #219564;
+}
+
+#irr-collect-links-btn {
+  background: #035acb;
+}
+
+#irr-show-all-btn:hover,
+#irr-collect-links-btn:hover {
+  filter: brightness(1.06);
+}
+
+#irr-show-all-btn:disabled,
+#irr-collect-links-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+#irr-show-all-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2f4050;
+  width: 100%;
+}
+
+#irr-bulk-hud .irr-btn-stop,
+#irr-add-hud .irr-btn-stop {
+  background: #c0392b;
+  color: #fff;
+}
+
+#irr-bulk-hud .irr-btn-finish,
+#irr-add-hud .irr-btn-finish {
+  background: #6d7077;
+  color: #fff;
+}
+
+#irr-bulk-hud .irr-btn-start:hover,
+#irr-bulk-hud .irr-btn-resume:hover,
+#irr-bulk-hud .irr-btn-delete:hover,
+#irr-bulk-hud .irr-btn-confirm-delete:hover,
+#irr-add-hud .irr-btn-start:hover,
+#irr-add-hud .irr-btn-resume:hover,
+#irr-add-hud .irr-btn-parse:hover {
+  filter: brightness(1.05);
+}
+
+#irr-bulk-hud .irr-spin,
+#irr-add-hud .irr-spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: irr-spin 0.7s linear infinite;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+
+#irr-bulk-hud .irr-tick,
+#irr-add-hud .irr-tick {
+  color: #7dffb0;
+  font-weight: 900;
+  margin-right: 6px;
+}
+
+#irr-bulk-hud .irr-warn,
+#irr-add-hud .irr-warn {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 50%;
+  background: #e67e22;
+  color: #fff;
+  font-weight: 900;
+  font-size: 12px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+@keyframes irr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
