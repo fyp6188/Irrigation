@@ -1,0 +1,3 @@
+; Moved aside — electron-builder picks up any .nsi in build/ and it
+; conflicts with the generated installer (PRODUCT_NAME already defined).
+; Original Linux makensis script kept here for reference only.

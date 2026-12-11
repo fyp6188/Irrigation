@@ -1,0 +1,167 @@
+{
+  "name": "irrigation-legacy",
+  "version": "1.0.0",
+  "description": "Irrigation Legacy — Windows 7 / 8 / 8.1 host (Electron 22)",
+  "main": "main.js",
+  "author": "Irrigation",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:win:installer": "electron-builder --win nsis",
+    "dist:win:setup": "electron-builder --win nsis",
+    "dist:win:portable": "electron-builder --win portable",
+    "smoke": "node scripts/smoke-require.js",
+    "smoke:boot": "node -e \"process.env.ELECTRON_SMOKE='1'; require('child_process').spawnSync(require('electron'),['.'],{stdio:'inherit',env:process.env})\""
+  },
+  "dependencies": {
+    "electron-updater": "^5.3.0",
+    "firebase": "^10.14.1",
+    "nat-upnp": "^1.1.1",
+    "ssh2": "^1.15.0"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "^24.13.3",
+    "rcedit": "^4.0.1"
+  },
+  "build": {
+    "appId": "com.irrigation.host.legacy",
+    "productName": "Irrigation Legacy",
+    "copyright": "Copyright © Irrigation",
+    "afterPack": "./build/afterPack.js",
+    "npmRebuild": false,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!build/**",
+      "!vendor/**",
+      "!scripts/**",
+      "!**/*.md",
+      "!.gitignore",
+      "!open-pool-wallets.bat",
+      "!mining-config.example.json",
+      "!debug-ui.js",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/*.d.ts",
+      "!**/node_modules/.bin",
+      "!**/node_modules/**/*.{map,ts}",
+      "!**/node_modules/**/dist/esm/**",
+      "!**/node_modules/@firebase/analytics/**",
+      "!**/node_modules/@firebase/analytics-compat/**",
+      "!**/node_modules/@firebase/analytics-types/**",
+      "!**/node_modules/@firebase/auth/**",
+      "!**/node_modules/@firebase/auth-compat/**",
+      "!**/node_modules/@firebase/auth-types/**",
+      "!**/node_modules/@firebase/storage/**",
+      "!**/node_modules/@firebase/storage-compat/**",
+      "!**/node_modules/@firebase/storage-types/**",
+      "!**/node_modules/@firebase/functions/**",
+      "!**/node_modules/@firebase/functions-compat/**",
+      "!**/node_modules/@firebase/functions-types/**",
+      "!**/node_modules/@firebase/messaging/**",
+      "!**/node_modules/@firebase/messaging-compat/**",
+      "!**/node_modules/@firebase/remote-config/**",
+      "!**/node_modules/@firebase/remote-config-compat/**",
+      "!**/node_modules/@firebase/remote-config-types/**",
+      "!**/node_modules/@firebase/performance/**",
+      "!**/node_modules/@firebase/performance-compat/**",
+      "!**/node_modules/@firebase/performance-types/**",
+      "!**/node_modules/@firebase/database/**",
+      "!**/node_modules/@firebase/database-compat/**",
+      "!**/node_modules/@firebase/database-types/**",
+      "!**/node_modules/@firebase/app-check/**",
+      "!**/node_modules/@firebase/app-check-compat/**",
+      "!**/node_modules/@firebase/app-check-types/**",
+      "!**/node_modules/@firebase/data-connect/**",
+      "!**/node_modules/@firebase/vertexai/**",
+      "!**/node_modules/@firebase/ai/**",
+      "!**/node_modules/@firebase/installations/**",
+      "!**/node_modules/@firebase/installations-compat/**",
+      "!**/node_modules/@firebase/installations-types/**",
+      "!**/node_modules/@firebase/firestore-compat/**",
+      "!**/node_modules/@firebase/firestore/dist/lite/**",
+      "!**/node_modules/@firebase/firestore/dist/index.esm2017.js",
+      "!**/node_modules/@firebase/firestore/dist/index.rn.js",
+      "!**/node_modules/@firebase/firestore/dist/index.node.mjs",
+      "!**/node_modules/@firebase/**/dist/*.esm*.js",
+      "!**/node_modules/@firebase/**/dist/index.rn.js",
+      "!**/node_modules/firebase/compat/**",
+      "!**/node_modules/firebase/firebase-*.js",
+      "!**/node_modules/firebase/firebase-*.js.map",
+      "!**/node_modules/firebase/{analytics,auth,database,storage,functions,messaging,remote-config,performance,app-check,data-connect,vertexai,ai,installations}/**",
+      "!**/node_modules/cpu-features/**/*.{iobj,ipdb,pdb,tlog,obj,lib,recipe,lastbuildstate}",
+      "!**/node_modules/cpu-features/build/**/obj/**",
+      "!**/node_modules/cpu-features/deps/**",
+      "!**/node_modules/cpu-features/buildcheck*"
+    ],
+    "extraResources": [
+      {
+        "from": "../../extension/dist",
+        "to": "browser-extension",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asarUnpack": [
+      "**/node_modules/cpu-features/**",
+      "**/node_modules/ssh2/**"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "assets/icon.ico",
+      "executableName": "IrrigationLegacy",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "ia32",
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "ia32",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-Windows-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": false,
+      "shortcutName": "Irrigation Legacy",
+      "uninstallDisplayName": "Irrigation Legacy",
+      "installerIcon": "build/installerIcon.ico",
+      "uninstallerIcon": "build/installerIcon.ico",
+      "artifactName": "Irrigation-Legacy-Setup-${version}-${arch}.${ext}"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.0/"
+    }
+  }
+}

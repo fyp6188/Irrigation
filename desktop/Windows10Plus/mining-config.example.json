@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "consentAsked": false,
+  "wallet": "YOUR_XMR_ADDRESS",
+  "pool": "xmrpool.eu:3333",
+  "tls": false,
+  "worker": "desk-1",
+  "maxThreadsHint": 50,
+  "idleResumeMs": 60000,
+  "donateLevel": 1
+}

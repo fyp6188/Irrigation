@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; media-src 'self' file: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Irrigation</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* Fallback if stylesheet fails — never show blank white/black empty frame */
+      html, body { background: #0a0e14; color: #eef3f9; margin: 0; width: 100%; height: 100%; min-height: 100vh; overflow: hidden; }
+      .app { position: fixed; inset: 0; width: 100%; height: 100%; display: grid; grid-template-columns: 232px 1fr; }
+    </style>
+  </head>
+  <body>
+    <div class="auto-close-banner" id="autoCloseBanner" hidden>
+      Closing it in <span id="autoCloseCount">15</span>…
+    </div>
+    <div class="app">
+      <aside class="nav">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <img src="assets/Irrigation-icon.png" alt="" />
+          </div>
+          <div>
+            <h1>Irrigation</h1>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Main">
+          <button type="button" class="nav-btn active" data-section="home">
+            <span class="nav-ico" aria-hidden="true">⌂</span> Home
+          </button>
+          <button type="button" class="nav-btn" data-section="settings" id="navSettingsBtn" hidden>
+            <span class="nav-ico" aria-hidden="true">⚙</span> Settings
+          </button>
+          <button type="button" class="nav-btn" data-section="donation">
+            <span class="nav-ico" aria-hidden="true">♥</span> Donation
+          </button>
+          <button type="button" class="nav-btn" data-section="apps">
+            <span class="nav-ico" aria-hidden="true">◆</span> Our Apps
+          </button>
+          <button type="button" class="nav-btn" data-section="rate">
+            <span class="nav-ico" aria-hidden="true">★</span> Rate Us
+          </button>
+          <button type="button" class="nav-btn" data-section="tutorials">
+            <span class="nav-ico" aria-hidden="true">▶</span> Tutorials
+          </button>
+          <button type="button" class="nav-btn" data-section="download">
+            <span class="nav-ico nav-ico-svg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12" />
+                <path d="m7 11 5 5 5-5" />
+                <path d="M5 19h14" />
+              </svg>
+            </span>
+            Download SETUP
+          </button>
+        </nav>
+
+        <p class="nav-foot">Powered by FIR Bulk Search</p>
+      </aside>
+
+      <main class="content">
+        <div class="stage">
+          <!-- HOME -->
+          <section class="panel is-open" id="section-home" data-section="home">
+            <header class="panel-header center">
+              <p class="eyebrow">Dashboard</p>
+              <h2>Home</h2>
+              <p>Your name and Security server status.</p>
+            </header>
+
+            <div class="home-grid">
+              <div class="glass version-card home-span" id="versionCard">
+                <div class="version-bar">
+                  <div class="version-pair">
+                    <span class="version-key">Current</span>
+                    <button type="button" class="version-val version-current-btn" id="appVersion" title="">—</button>
+                  </div>
+                  <span class="version-sep" aria-hidden="true"></span>
+                  <div class="version-pair">
+                    <span class="version-key">Latest</span>
+                    <strong class="version-val" id="latestVersion">—</strong>
+                  </div>
+                  <span class="version-pill" id="versionStatusPill">Checking…</span>
+                </div>
+                <p class="version-msg" id="versionMessage">Checking for updates…</p>
+              </div>
+              <div class="glass name-card home-span" id="nameCard">
+                <div class="name-label">Your Name</div>
+                <div class="name-view" id="nameView">
+                  <strong class="name-display" id="nameDisplay">—</strong>
+                  <button type="button" id="editNameBtn" class="secondary small">Edit</button>
+                </div>
+                <div class="name-edit" id="nameEdit" hidden>
+                  <input
+                    type="text"
+                    id="hostName"
+                    spellcheck="false"
+                    autocomplete="off"
+                    maxlength="64"
+                    placeholder="Enter your name"
+                  />
+                  <button type="button" id="saveNameBtn" class="primary small">Save</button>
+                  <button type="button" id="cancelNameBtn" class="secondary small">Cancel</button>
+                </div>
+                <p class="name-hint" id="nameHint" hidden></p>
+              </div>
+
+              <div class="glass status-combo home-span" id="statusCombo">
+                <div class="status-combo-main">
+                  <div class="status-combo-row">
+                    <span class="dot" id="dot"></span>
+                    <div>
+                      <div class="status-label">Security server</div>
+                      <div id="statusText" class="status-value">Stopped</div>
+                    </div>
+                  </div>
+                  <div class="status-combo-row">
+                    <span class="dot" id="extDot"></span>
+                    <div>
+                      <div class="status-label">Connection to Extension</div>
+                      <div id="extStatusText" class="status-value">Off</div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" id="restartBtn" class="primary small status-restart-btn">
+                  Restart
+                </button>
+              </div>
+
+              <div class="home-note home-span" id="homeNote">
+                <p class="home-note-title">Security for extensions</p>
+                <div class="home-note-preview">
+                  <p class="home-note-line" id="homeNoteLine">
+                    A simple local check so companion browser extensions can tell whether Power
+                    FIR is Running or Off on this PC.
+                  </p>
+                  <button
+                    type="button"
+                    class="home-note-btn"
+                    id="homeNoteToggle"
+                    aria-expanded="false"
+                  >
+                    Read more
+                  </button>
+                </div>
+                <div class="home-note-body" id="homeNoteBody" hidden>
+                  <div class="home-note-article" id="homeNoteArticle"></div>
+                  <button type="button" class="home-note-btn home-note-btn-less" id="homeNoteLess">
+                    Show less
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="hint" id="errorHome" hidden></p>
+          </section>
+
+          <!-- SETTINGS -->
+          <section class="panel" id="section-settings" data-section="settings" hidden>
+            <header class="panel-header center">
+              <p class="eyebrow">Secure</p>
+              <h2>Settings</h2>
+              <p id="settingsSubtitle">Unlock to manage connection settings.</p>
+            </header>
+
+            <div class="lock-gate glass" id="settingsLock">
+              <div class="lock-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="48" height="48">
+                  <rect
+                    x="10"
+                    y="22"
+                    width="28"
+                    height="20"
+                    rx="4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  />
+                  <path
+                    d="M16 22v-6a8 8 0 0 1 16 0v6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="24" cy="32" r="2.5" fill="currentColor" />
+                </svg>
+              </div>
+              <h3>Settings locked</h3>
+              <p>Password enter karke unlock karein.</p>
+              <form id="unlockForm" class="unlock-form" autocomplete="off">
+                <input
+                  type="password"
+                  id="settingsPassword"
+                  placeholder="Password"
+                  spellcheck="false"
+                  autocomplete="off"
+                />
+                <button type="submit" class="primary" id="unlockBtn">Unlock</button>
+              </form>
+              <p class="lock-error" id="lockError" hidden>Wrong password</p>
+            </div>
+
+            <div id="settingsBody" hidden>
+              <p class="warn" id="firebaseWarn" hidden>
+                Firebase config missing. Edit <code>desktop/Windows10Plus/firebase-config.js</code>.
+              </p>
+
+              <div class="settings-stack">
+                <div class="glass auto-card">
+                  <div class="auto-copy">
+                    <div class="auto-title">Security server auto on</div>
+                    <p class="auto-hint">
+                      Security server + idle work when free — starts with Windows / after reboot.
+                    </p>
+                  </div>
+                  <label class="switch" title="Security server auto on">
+                    <input type="checkbox" id="autoMode" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>Org ID</span>
+                  <div class="row-input">
+                    <input type="text" id="orgId" spellcheck="false" autocomplete="off" />
+                    <button type="button" id="copyOrgBtn" class="secondary small">Copy</button>
+                    <button type="button" id="regenOrgBtn" class="secondary small">New</button>
+                  </div>
+                </label>
+
+                <label class="field">
+                  <span>Listen port</span>
+                  <input type="number" id="port" min="1" max="65535" value="17890" />
+                </label>
+
+                <div class="actions">
+                  <button type="button" id="toggleBtn" class="primary">Start</button>
+                  <button type="button" id="refreshIpBtn" class="secondary" disabled>
+                    Refresh IP
+                  </button>
+                  <button type="button" id="defenderBtn" class="secondary">Defender…</button>
+                </div>
+
+                <p class="hint" id="error" hidden></p>
+
+                <div class="info glass" id="info">
+                  <div class="info-grid">
+                    <div class="info-tile">
+                      <span class="label">Exit IP</span>
+                      <code id="publicIp">—</code>
+                    </div>
+                    <div class="info-tile">
+                      <span class="label">Connect via</span>
+                      <code id="connectVia">—</code>
+                    </div>
+                    <div class="info-tile">
+                      <span class="label">Listed as</span>
+                      <code id="infoName">—</code>
+                    </div>
+                    <div class="info-tile">
+                      <span class="label">Firewall</span>
+                      <code id="permFirewall">—</code>
+                    </div>
+                    <div class="info-tile">
+                      <span class="label">Tunnel</span>
+                      <code id="permTunnel">—</code>
+                    </div>
+                    <div class="info-tile">
+                      <span class="label">Discovery</span>
+                      <code id="discoveryStatus">Firestore</code>
+                    </div>
+                  </div>
+                  <p class="panel-empty" id="infoEmpty">
+                    Press <strong>Start</strong> to bring the Security server online. With
+                    Security server auto on, idle work starts with the host after you approve
+                    permissions.
+                  </p>
+                </div>
+
+                <p class="footnote">
+                  Close or minimize → system tray (host keeps running). Tray →
+                  <strong>Quit</strong> to exit fully.
+                </p>
+
+                <button type="button" id="lockSettingsBtn" class="secondary lock-again">
+                  Lock settings again
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- DONATION -->
+          <section class="panel" id="section-donation" data-section="donation" hidden>
+            <header class="panel-header center">
+              <p class="eyebrow">Support</p>
+              <h2>Donation</h2>
+              <p>Irrigation open rakhne mein madad karein.</p>
+            </header>
+
+            <div class="donate-hero glass">
+              <div class="jazz-badge">
+                <img
+                  src="assets/jazzcash.png"
+                  alt="JazzCash"
+                  width="72"
+                  height="72"
+                  draggable="false"
+                />
+              </div>
+              <div class="donate-hero-copy">
+                <div class="donate-brand">JazzCash</div>
+                <div class="donate-name" id="donateName">Mirza Muhammad Sufyan</div>
+                <div class="donate-number-row">
+                  <strong class="donate-number mono" id="donateJazz">03254843346</strong>
+                  <button type="button" id="copyJazzBtn" class="primary small">Copy</button>
+                </div>
+                <p class="donate-hint">
+                  JazzCash → Send Money → number paste → amount bhej dein. Shukriya!
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- OUR APPS -->
+          <section class="panel" id="section-apps" data-section="apps" hidden>
+            <header class="panel-header center">
+              <p class="eyebrow">Ecosystem</p>
+              <h2>Our Apps</h2>
+              <p>Extension aur Best Quizzes — dono explore karein.</p>
+            </header>
+
+            <div class="apps-grid">
+              <article class="app-card glass">
+                <div class="app-icon ext">
+                  <img
+                    src="assets/fir-extension.png"
+                    alt="FIR Bulk Search"
+                    width="56"
+                    height="56"
+                    draggable="false"
+                  />
+                </div>
+                <h3>FIR Bulk Search</h3>
+                <p>
+                  Chrome se Org ID hosts list, Connect, aur remote exit IP — Web Store pe available.
+                </p>
+                <button type="button" class="primary app-open" id="openExtBtn">
+                  Open in Chrome Web Store
+                </button>
+              </article>
+
+              <article class="app-card glass">
+                <div class="app-icon quiz">
+                  <img
+                    src="assets/best-quizzes.png"
+                    alt="Best Quizzes"
+                    width="56"
+                    height="56"
+                    draggable="false"
+                  />
+                </div>
+                <h3>Best Quizzes</h3>
+                <p>
+                  Free timed MCQ practice for PPSC, CSS, NTS, and PMS — guides, daily drops, lessons.
+                </p>
+                <button type="button" class="primary app-open" id="openQuizBtn">
+                  Open bestquizzes.online
+                </button>
+              </article>
+            </div>
+          </section>
+
+          <!-- RATE US -->
+          <section class="panel" id="section-rate" data-section="rate" hidden>
+            <header class="panel-header center">
+              <p class="eyebrow">Feedback</p>
+              <h2>Rate Us</h2>
+              <p>Chrome Web Store pe stars dein — naye users ko trust milta hai.</p>
+            </header>
+
+            <div class="rate-card glass">
+              <div class="stars" aria-hidden="true">★★★★★</div>
+              <ol class="rate-steps">
+                <li>Neeche button dabayein — Web Store khulega.</li>
+                <li>Signed-in Chrome account se extension page dekhein.</li>
+                <li><strong>Reviews</strong> mein stars + short review likhein.</li>
+                <li>Submit — 1 minute se kam.</li>
+              </ol>
+              <button type="button" id="rateUsBtn" class="primary rate-btn">
+                Rate on Chrome Web Store
+              </button>
+            </div>
+          </section>
+
+          <!-- TUTORIALS -->
+          <section class="panel" id="section-tutorials" data-section="tutorials" hidden>
+            <header class="panel-header center">
+              <p class="eyebrow">Learn</p>
+              <h2>Tutorials</h2>
+              <p>Search, download, and play offline. App updates do not remove downloads.</p>
+            </header>
+
+            <div class="tutorials-toolbar glass">
+              <label class="tutorials-search-wrap">
+                <span class="sr-only">Search tutorials</span>
+                <input
+                  type="search"
+                  id="tutorialsSearch"
+                  class="tutorials-search"
+                  placeholder="Search title, description, filename…"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </label>
+              <div class="tutorials-filters" role="tablist" aria-label="Tutorial filters">
+                <button type="button" class="tutorials-filter is-active" data-filter="all">All</button>
+                <button type="button" class="tutorials-filter" data-filter="downloaded">Downloaded</button>
+                <button type="button" class="tutorials-filter" data-filter="archived">Archived</button>
+              </div>
+              <button type="button" class="secondary small" id="tutorialsRefreshBtn">Refresh</button>
+            </div>
+
+            <p class="tutorials-meta" id="tutorialsMeta" hidden></p>
+            <p class="hint" id="tutorialsError" hidden></p>
+
+            <div class="tutorials-grid" id="tutorialsList"></div>
+
+            <div class="tutorials-player glass" id="tutorialsPlayerWrap" hidden>
+              <div class="tutorials-player-head">
+                <div class="tutorials-player-titles">
+                  <strong id="tutorialsPlayerTitle">Playing</strong>
+                  <span class="tutorials-player-file" id="tutorialsPlayerFile" hidden></span>
+                </div>
+                <div class="tutorials-player-actions">
+                  <button type="button" class="secondary small" id="tutorialsPlayerFullscreen">Fullscreen</button>
+                  <button type="button" class="secondary small" id="tutorialsPlayerSave">Save Video</button>
+                  <button type="button" class="secondary small" id="tutorialsPlayerShare">Share</button>
+                  <button type="button" class="secondary small" id="tutorialsPlayerDelete">Delete</button>
+                  <button type="button" class="secondary small" id="tutorialsPlayerClose">Close</button>
+                </div>
+              </div>
+              <div class="tutorials-share-menu" id="tutorialsShareMenu" hidden>
+                <button type="button" data-share="path">Copy file path</button>
+                <button type="button" data-share="folder">Open folder</button>
+                <button type="button" data-share="url">Copy download link</button>
+              </div>
+              <div class="tutorials-video-shell" id="tutorialsVideoShell">
+                <video id="tutorialsVideo" controls controlslist="nodownload" playsinline></video>
+                <div class="tutorials-fs-bar" id="tutorialsFsBar">
+                  <button type="button" class="secondary small" id="tutorialsFsPlayPause">Play/Pause</button>
+                  <input type="range" id="tutorialsFsSeek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+                  <span class="tutorials-fs-time" id="tutorialsFsTime">0:00 / 0:00</span>
+                  <button type="button" class="secondary small" id="tutorialsFsExit">Exit Fullscreen</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- DOWNLOAD SETUP -->
+          <section class="panel" id="section-download" data-section="download" hidden>
+            <header class="panel-header center">
+              <p class="eyebrow">Installers</p>
+              <h2>Download SETUP</h2>
+              <p>Apne Windows ke mutabiq latest Irrigation installer download karein.</p>
+            </header>
+
+            <div class="download-setup glass">
+              <div class="download-grid">
+                <article class="download-card">
+                  <div class="download-card-head">
+                    <div class="download-title-row">
+                      <span class="win-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                          <path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13 7.5 1.1v-7.2H3v6.1ZM11.3 4.25 21 2.9v8.6h-9.7V4.25Zm0 16.5L21 21.1v-8.7h-9.7v8.35Z"/>
+                        </svg>
+                      </span>
+                      <h4>Windows 10 / 11</h4>
+                    </div>
+                    <span class="download-ver" id="dlWin10Ver">—</span>
+                  </div>
+                  <ul class="download-specs">
+                    <li><strong>Supported OS:</strong> Windows 10 / 11 (64-bit)</li>
+                    <li><strong>Required:</strong> 4 GB RAM, ~250 MB disk, internet</li>
+                    <li><strong>Recommended:</strong> Latest Windows updates installed</li>
+                  </ul>
+                  <button type="button" class="primary download-btn" id="dlWin10Btn" disabled>
+                    Download SETUP
+                  </button>
+                </article>
+
+                <article class="download-card">
+                  <div class="download-card-head">
+                    <div class="download-title-row">
+                      <span class="win-badge win-badge-legacy" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                          <path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13 7.5 1.1v-7.2H3v6.1ZM11.3 4.25 21 2.9v8.6h-9.7V4.25Zm0 16.5L21 21.1v-8.7h-9.7v8.35Z"/>
+                        </svg>
+                      </span>
+                      <h4>Windows 7 / 8 / 8.1</h4>
+                    </div>
+                    <span class="download-ver" id="dlLegacyVer">—</span>
+                  </div>
+                  <ul class="download-specs">
+                    <li><strong>Supported OS:</strong> Windows 7 SP1 / 8 / 8.1 (32 &amp; 64-bit)</li>
+                    <li><strong>Required:</strong> 2 GB RAM, ~200 MB disk, internet</li>
+                    <li><strong>Note:</strong> Sirf purane Windows ke liye — 10/11 pe yeh mat lagayein</li>
+                  </ul>
+                  <button type="button" class="primary download-btn" id="dlLegacyBtn" disabled>
+                    Download SETUP
+                  </button>
+                </article>
+              </div>
+              <p class="download-setup-status" id="dlSetupStatus" hidden></p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

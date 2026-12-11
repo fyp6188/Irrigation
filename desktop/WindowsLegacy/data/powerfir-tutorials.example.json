@@ -1,0 +1,27 @@
+{
+  "catalogVersion": "2026.03.26.1",
+  "items": [
+    {
+      "id": "2026-09-28-01-24-03",
+      "title": "2026-09-28 01-24-03",
+      "description": "Irrigation tutorial walkthrough recording.",
+      "url": "https://github.com/fyp6188/FIR/releases/download/tutorials-v1/2026-09-28-01-24-03.mp4",
+      "flags": {
+        "visible": true,
+        "archived": false,
+        "deleted": false
+      }
+    },
+    {
+      "id": "virus-issue",
+      "title": "Virus Issue",
+      "description": "How to handle Windows Defender / virus false positives with Irrigation.",
+      "url": "https://github.com/fyp6188/FIR/releases/download/tutorials-v1/virus-issue.mp4",
+      "flags": {
+        "visible": true,
+        "archived": false,
+        "deleted": false
+      }
+    }
+  ]
+}

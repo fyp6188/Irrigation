@@ -1,0 +1,19 @@
+; Irrigation Legacy Setup — launch app + optional browser-extension flag.
+!include "FileFunc.nsh"
+
+!macro customInstall
+  MessageBox MB_YESNO|MB_ICONQUESTION \
+    "Add Irrigation browser extension to Chrome / Edge?$\r$\n$\r$\nLike IDM / Foxit — optional. You can also choose later when the app starts." \
+    IDNO irr_skip_ext
+    FileOpen $0 "$INSTDIR\install-browser-extension.flag" w
+    FileWrite $0 "1"
+    FileClose $0
+  irr_skip_ext:
+
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "--updated" $R1
+  ${If} ${Errors}
+    ExecShell "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+  ${EndIf}
+!macroend

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+.env
+*.exe
+!extension/dist/
+extension/node_modules/
+desktop/Windows10Plus/node_modules/
+desktop/Windows10Plus/dist/
+desktop/WindowsLegacy/node_modules/
+desktop/WindowsLegacy/dist/
+desktop/**/xmrig*/
+**/mining-config.json
