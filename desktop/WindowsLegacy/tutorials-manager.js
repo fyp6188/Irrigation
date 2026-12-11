@@ -10,18 +10,16 @@ const crypto = require('crypto');
 const { URL, pathToFileURL } = require('url');
 
 const CATALOG_REMOTE_URLS = [
-  'https://cdn.jsdelivr.net/gh/fyp6188/Flag@main/Irrigation-tutorials.json',
-  'https://cdn.jsdelivr.net/gh/fyp6188/Flag/Irrigation-tutorials.json',
+  'https://raw.githubusercontent.com/fyp6188/Irrigation/main/desktop/Windows10Plus/data/Irrigation-tutorials.json',
+  'https://cdn.jsdelivr.net/gh/fyp6188/Irrigation@main/desktop/Windows10Plus/data/Irrigation-tutorials.json',
 ];
 
 const MAX_BYTES = 500 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 20_000;
 const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 const ALLOWED_HOST_PREFIXES = [
-  'https://github.com/fyp6188/FIR/releases/download/',
   'https://github.com/fyp6188/Irrigation/releases/download/',
   'https://objects.githubusercontent.com/',
-  /* GitHub release CDN (current redirect target) */
   'https://release-assets.githubusercontent.com/',
 ];
 

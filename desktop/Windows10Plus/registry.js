@@ -580,20 +580,20 @@ async function fetchConfigReleaseDoc(docId) {
 const SETUP_CACHE_MS = 5 * 60 * 60 * 1000;
 const SETUP_DEFAULTS = {
   win10: {
-    version: '1.0.0',
+    version: '1.0.1',
     setupUrl:
-      'https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.0/Irrigation-Setup-1.0.0.exe',
+      'https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.1/Irrigation-Setup-1.0.1.exe',
   },
   legacy: {
-    version: '1.0.0',
+    version: '1.0.1',
     setupUrl:
-      'https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.0/Irrigation-Legacy-Setup-1.0.0-x64.exe',
+      'https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.1/Irrigation-Legacy-Setup-1.0.1-x64.exe',
   },
 };
 
 function setupCacheFile() {
   if (!userDataRoot) return null;
-  return path.join(userDataRoot, 'setup-downloads-cache.json');
+  return path.join(userDataRoot, 'setup-downloads-cache-irrigation.json');
 }
 
 function normalizeSetupEntry(raw, fallback) {
@@ -651,8 +651,8 @@ async function getSetupDownloads({ force = false } = {}) {
   }
 
   const [win10Raw, legacyRaw] = await Promise.all([
-    fetchConfigReleaseDoc('desktopRelease'),
-    fetchConfigReleaseDoc('desktopReleaseLegacy'),
+    fetchConfigReleaseDoc('irrigationDesktopRelease'),
+    fetchConfigReleaseDoc('irrigationDesktopReleaseLegacy'),
   ]);
 
   const next = {

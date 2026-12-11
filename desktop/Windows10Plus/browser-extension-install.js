@@ -1,42 +1,64 @@
 /**
- * Optional Chrome / Edge helper install (IDM / Foxit style opt-in).
- * Chromium no longer allows silent force-install of private unpacked extensions
- * without enterprise policy — so we:
- *  1) copy the packaged extension to a stable folder
- *  2) ask the user Yes/No
- *  3) open chrome://extensions (or edge://extensions) + copy path for Load unpacked
- *  4) optionally launch the browser once with --load-extension for this session
+ * IDM / Foxit style: Yes → register extension with Chrome/Edge via policy + CRX.
+ * No "copy path / Load unpacked" for the normal path.
  */
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
-const { spawn } = require('child_process');
-const { dialog, shell, clipboard, app } = require('electron');
+const { spawn, spawnSync } = require('child_process');
+const { dialog, app } = require('electron');
 
 const FLAG_NAME = 'install-browser-extension.flag';
 const DONE_NAME = 'browser-extension-offer-done.json';
+const UPDATE_URL_FALLBACK =
+  'https://github.com/fyp6188/Irrigation/releases/download/ext-v1.1.0/updates.xml';
 
-function resourcesExtensionDir() {
-  // Packaged: resources/browser-extension
-  // Dev: ../../extension/dist next to desktop app
-  const packaged = path.join(process.resourcesPath || '', 'browser-extension');
-  if (fs.existsSync(path.join(packaged, 'manifest.json'))) return packaged;
+function resourcesRoot() {
+  return process.resourcesPath || path.dirname(process.execPath);
+}
 
-  const nearExe = path.join(path.dirname(process.execPath), 'browser-extension');
-  if (fs.existsSync(path.join(nearExe, 'manifest.json'))) return nearExe;
+function crxMetaPaths() {
+  const roots = [
+    path.join(resourcesRoot(), 'browser-extension-crx'),
+    path.join(resourcesRoot(), 'browser-extension'),
+    path.resolve(__dirname, '..', '..', 'extension', 'crx-out'),
+  ];
+  return roots;
+}
 
-  const devDist = path.resolve(__dirname, '..', '..', 'extension', 'dist');
-  if (fs.existsSync(path.join(devDist, 'manifest.json'))) return devDist;
+function loadInstallMeta() {
+  for (const root of crxMetaPaths()) {
+    const metaFile = path.join(root, 'install-meta.json');
+    if (!fs.existsSync(metaFile)) continue;
+    try {
+      const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+      const crx = path.join(root, meta.crxFile || 'irrigation-extension.crx');
+      if (!fs.existsSync(crx)) continue;
+      return {
+        extensionId: String(meta.extensionId || '').trim(),
+        version: String(meta.version || '1.0.0').trim(),
+        updateUrl: String(meta.updateUrl || UPDATE_URL_FALLBACK).trim(),
+        crxPath: crx,
+        updatesXml: path.join(root, 'updates.xml'),
+      };
+    } catch (_e) { /* try next */ }
+  }
+  return null;
+}
 
-  const devRoot = path.resolve(__dirname, '..', '..', 'extension');
-  if (fs.existsSync(path.join(devRoot, 'manifest.json'))) return devRoot;
-
-  return packaged;
+function unpackedExtensionDir() {
+  const cands = [
+    path.join(resourcesRoot(), 'browser-extension'),
+    path.resolve(__dirname, '..', '..', 'extension', 'dist'),
+    path.resolve(__dirname, '..', '..', 'extension'),
+  ];
+  for (const p of cands) {
+    if (fs.existsSync(path.join(p, 'manifest.json'))) return p;
+  }
+  return null;
 }
 
 function installTargetDir() {
-  const base = path.join(app.getPath('userData'), 'browser-extension');
-  return base;
+  return path.join(app.getPath('userData'), 'browser-extension');
 }
 
 function flagPaths() {
@@ -46,7 +68,7 @@ function flagPaths() {
     installFlag: [
       path.join(nextToExe, FLAG_NAME),
       path.join(userData, FLAG_NAME),
-      path.join(process.resourcesPath || '', FLAG_NAME),
+      path.join(resourcesRoot(), FLAG_NAME),
     ],
     doneFile: path.join(userData, DONE_NAME),
   };
@@ -87,7 +109,6 @@ function markOffered(result) {
           offered: true,
           at: new Date().toISOString(),
           result: result || 'unknown',
-          path: installTargetDir(),
         },
         null,
         2
@@ -98,10 +119,8 @@ function markOffered(result) {
 }
 
 function copyDirRecursive(src, dest) {
-  if (!fs.existsSync(src)) throw new Error('Extension source missing: ' + src);
   fs.mkdirSync(dest, { recursive: true });
-  const entries = fs.readdirSync(src, { withFileTypes: true });
-  for (const ent of entries) {
+  for (const ent of fs.readdirSync(src, { withFileTypes: true })) {
     if (ent.name === 'node_modules' || ent.name === '.git') continue;
     const from = path.join(src, ent.name);
     const to = path.join(dest, ent.name);
@@ -110,21 +129,56 @@ function copyDirRecursive(src, dest) {
   }
 }
 
+function regAdd(key, valueName, data) {
+  const r = spawnSync(
+    'reg',
+    ['add', key, '/v', String(valueName), '/t', 'REG_SZ', '/d', String(data), '/f'],
+    { encoding: 'utf8', windowsHide: true }
+  );
+  return r.status === 0;
+}
+
+function writeForceInstallPolicy(extensionId, updateUrl) {
+  const value = `${extensionId};${updateUrl}`;
+  const keys = [
+    'HKCU\\Software\\Policies\\Google\\Chrome\\ExtensionInstallForcelist',
+    'HKCU\\Software\\Policies\\Microsoft\\Edge\\ExtensionInstallForcelist',
+    'HKLM\\Software\\Policies\\Google\\Chrome\\ExtensionInstallForcelist',
+    'HKLM\\Software\\Policies\\Microsoft\\Edge\\ExtensionInstallForcelist',
+  ];
+  let ok = 0;
+  keys.forEach((key) => {
+    if (regAdd(key, '1', value)) ok += 1;
+  });
+  return ok > 0;
+}
+
+function writeLegacyCrxRegistry(extensionId, crxPath, version) {
+  const keys = [
+    `HKCU\\Software\\Google\\Chrome\\Extensions\\${extensionId}`,
+    `HKCU\\Software\\Microsoft\\Edge\\Extensions\\${extensionId}`,
+  ];
+  let ok = 0;
+  keys.forEach((key) => {
+    if (regAdd(key, 'path', crxPath) && regAdd(key, 'version', version)) ok += 1;
+  });
+  return ok > 0;
+}
+
 function findBrowsers() {
   const local = process.env.LOCALAPPDATA || '';
   const pf = process.env.PROGRAMFILES || 'C:\\Program Files';
   const pf86 = process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
-  const candidates = [
-    { id: 'chrome', name: 'Google Chrome', exe: path.join(local, 'Google', 'Chrome', 'Application', 'chrome.exe') },
+  const cands = [
     { id: 'chrome', name: 'Google Chrome', exe: path.join(pf, 'Google', 'Chrome', 'Application', 'chrome.exe') },
+    { id: 'chrome', name: 'Google Chrome', exe: path.join(local, 'Google', 'Chrome', 'Application', 'chrome.exe') },
     { id: 'chrome', name: 'Google Chrome', exe: path.join(pf86, 'Google', 'Chrome', 'Application', 'chrome.exe') },
     { id: 'edge', name: 'Microsoft Edge', exe: path.join(pf, 'Microsoft', 'Edge', 'Application', 'msedge.exe') },
-    { id: 'edge', name: 'Microsoft Edge', exe: path.join(pf86, 'Microsoft', 'Edge', 'Application', 'msedge.exe') },
     { id: 'edge', name: 'Microsoft Edge', exe: path.join(local, 'Microsoft', 'Edge', 'Application', 'msedge.exe') },
   ];
   const out = [];
   const seen = {};
-  candidates.forEach((c) => {
+  cands.forEach((c) => {
     if (seen[c.id]) return;
     try {
       if (fs.existsSync(c.exe)) {
@@ -136,54 +190,31 @@ function findBrowsers() {
   return out;
 }
 
-function launchWithExtension(browser, extPath) {
-  try {
-    const args =
-      browser.id === 'edge'
-        ? [`--load-extension=${extPath}`, 'edge://extensions/']
-        : [`--load-extension=${extPath}`, 'chrome://extensions/'];
-    spawn(browser.exe, args, { detached: true, stdio: 'ignore' }).unref();
-    return true;
-  } catch (_e) {
-    return false;
-  }
-}
-
-function openExtensionsPage(browser) {
-  const url = browser.id === 'edge' ? 'edge://extensions/' : 'chrome://extensions/';
-  try {
-    spawn(browser.exe, [url], { detached: true, stdio: 'ignore' }).unref();
-    return true;
-  } catch (_e) {
-    try {
-      shell.openExternal(url);
-      return true;
-    } catch (_e2) {
-      return false;
-    }
-  }
-}
-
-/**
- * Copy bundled extension into userData and return target path.
- */
-function stageExtensionFiles() {
-  const src = resourcesExtensionDir();
+function stageUnpackedFallback() {
+  const src = unpackedExtensionDir();
+  if (!src) return null;
   const dest = installTargetDir();
-  if (!fs.existsSync(path.join(src, 'manifest.json'))) {
-    throw new Error(
-      'Browser extension package not found. Build Irrigation/extension (npm run build) before packaging the desktop installer.'
-    );
-  }
-  if (fs.existsSync(dest)) {
-    fs.rmSync(dest, { recursive: true, force: true });
-  }
+  try {
+    if (fs.existsSync(dest)) fs.rmSync(dest, { recursive: true, force: true });
+  } catch (_e) { /* ignore */ }
   copyDirRecursive(src, dest);
   return dest;
 }
 
+function relaunchBrowsers(browsers, unpackedPath) {
+  browsers.forEach((b) => {
+    try {
+      // Soft relaunch: open a blank tab; policy picks up on next full start.
+      // Also pass --load-extension as a same-session bootstrap when unpacked exists.
+      const args = unpackedPath
+        ? [`--load-extension=${unpackedPath}`, 'about:blank']
+        : ['about:blank'];
+      spawn(b.exe, args, { detached: true, stdio: 'ignore' }).unref();
+    } catch (_e) { /* ignore */ }
+  });
+}
+
 /**
- * Ask user (Yes/No) and install helper into Chrome/Edge when possible.
  * @returns {Promise<{ok:boolean, skipped?:boolean, path?:string, error?:string}>}
  */
 async function offerBrowserExtensionInstall(opts) {
@@ -194,17 +225,8 @@ async function offerBrowserExtensionInstall(opts) {
     return { ok: true, skipped: true, reason: 'already-offered' };
   }
 
-  // Installer left a flag → always ask once even if offered before was cleared
   const fromInstaller = consumeInstallFlag();
-
-  let dest;
-  try {
-    dest = stageExtensionFiles();
-  } catch (err) {
-    markOffered('missing-package');
-    return { ok: false, error: err.message || String(err) };
-  }
-
+  const meta = loadInstallMeta();
   const browsers = findBrowsers();
   const browserNames = browsers.length
     ? browsers.map((b) => b.name).join(' / ')
@@ -216,60 +238,102 @@ async function offerBrowserExtensionInstall(opts) {
     defaultId: 0,
     cancelId: 1,
     title: 'Irrigation — Browser extension',
-    message: 'Add Irrigation helper extension to your browser?',
+    message: 'Add Irrigation helper to Chrome / Edge?',
     detail:
-      'Like IDM / Foxit: optional browser add-on for eAbiana Form A (bulk update / delete / add occupier).\n\n' +
+      'Like IDM / Foxit: the extension is registered automatically for eAbiana Form A.\n\n' +
       'Detected: ' +
       browserNames +
-      '\n\nIf you choose Yes, we copy the extension and open Extensions page.\n' +
-      'Turn ON Developer mode → Load unpacked → folder is already on your clipboard.\n\n' +
-      (fromInstaller ? '(Asked because you allowed it during Setup.)\n' : '') +
-      'Path:\n' +
-      dest,
+      '\n\n' +
+      (fromInstaller ? '(You allowed this during Setup.)\n' : '') +
+      'Chrome/Edge may need one restart to show it.',
     noLink: true,
   });
 
   if (result.response !== 0) {
     markOffered('declined');
-    return { ok: true, skipped: true, path: dest, reason: 'declined' };
+    return { ok: true, skipped: true, reason: 'declined' };
   }
 
-  try {
-    clipboard.writeText(dest);
-  } catch (_e) { /* ignore */ }
+  let registered = false;
+  let unpacked = null;
+  const errors = [];
 
-  const primary = browsers[0] || null;
-  if (primary) {
-    // Session load + extensions UI
-    launchWithExtension(primary, dest);
-    setTimeout(() => openExtensionsPage(primary), 800);
-  } else {
+  if (meta && meta.extensionId) {
     try {
-      shell.openPath(dest);
-    } catch (_e) { /* ignore */ }
+      const crxDestDir = path.join(app.getPath('userData'), 'extensions');
+      fs.mkdirSync(crxDestDir, { recursive: true });
+      const crxDest = path.join(crxDestDir, 'irrigation-extension.crx');
+      fs.copyFileSync(meta.crxPath, crxDest);
+      if (fs.existsSync(meta.updatesXml)) {
+        fs.copyFileSync(meta.updatesXml, path.join(crxDestDir, 'updates.xml'));
+      }
+      const policyOk = writeForceInstallPolicy(meta.extensionId, meta.updateUrl || UPDATE_URL_FALLBACK);
+      const legacyOk = writeLegacyCrxRegistry(meta.extensionId, crxDest, meta.version);
+      registered = policyOk || legacyOk;
+      if (!registered) errors.push('Could not write browser policy registry');
+    } catch (err) {
+      errors.push(err.message || String(err));
+    }
+  } else {
+    errors.push('CRX package missing from installer resources');
   }
 
-  await dialog.showMessageBox({
-    type: 'info',
-    buttons: ['OK'],
-    title: 'Finish in browser',
-    message: 'Almost done — confirm Load unpacked',
-    detail:
-      '1) Developer mode = ON\n' +
-      '2) Load unpacked\n' +
-      '3) Paste / select:\n' +
-      dest +
-      '\n\n(Path copied to clipboard.)\n' +
-      'Ctrl+Shift+F1 = Bulk Update/Delete · Ctrl+Shift+F2 = Add Occupier',
-  });
+  // Always stage unpacked + session load as bootstrap (Chrome policy can lag)
+  try {
+    unpacked = stageUnpackedFallback();
+  } catch (err) {
+    errors.push(err.message || String(err));
+  }
 
-  markOffered('installed');
-  return { ok: true, path: dest, browsers: browsers.map((b) => b.id) };
+  if (!registered && !unpacked) {
+    markOffered('failed');
+    await dialog.showMessageBox({
+      type: 'error',
+      buttons: ['OK'],
+      title: 'Extension install failed',
+      message: 'Could not add the Irrigation extension',
+      detail: errors.join('\n') || 'Unknown error',
+    });
+    return { ok: false, error: errors.join('; ') };
+  }
+
+  if (browsers.length) {
+    const restart = await dialog.showMessageBox({
+      type: 'info',
+      buttons: ['Restart browser now', 'I will restart later'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'Extension added',
+      message: 'Irrigation extension registered',
+      detail:
+        'Close and reopen Chrome/Edge if it was already open — the helper should appear automatically (same idea as IDM / Foxit).\n\n' +
+        (registered
+          ? 'Policy install: OK'
+          : 'Session bootstrap used — restart browser once.') +
+        (meta && meta.extensionId ? `\nID: ${meta.extensionId}` : ''),
+    });
+    if (restart.response === 0) {
+      relaunchBrowsers(browsers, unpacked);
+    }
+  } else {
+    await dialog.showMessageBox({
+      type: 'warning',
+      buttons: ['OK'],
+      title: 'Extension staged',
+      message: 'Chrome / Edge not detected',
+      detail: 'Install Chrome or Edge, then use tray → Install browser extension…',
+    });
+  }
+
+  markOffered(registered ? 'installed-policy' : 'installed-bootstrap');
+  return {
+    ok: true,
+    registered,
+    extensionId: meta && meta.extensionId,
+    path: unpacked || undefined,
+  };
 }
 
-/**
- * Call once after window/tray ready. Non-blocking for host boot.
- */
 function scheduleFirstRunOffer() {
   setTimeout(() => {
     offerBrowserExtensionInstall({ force: false }).catch((err) => {
@@ -281,8 +345,5 @@ function scheduleFirstRunOffer() {
 module.exports = {
   offerBrowserExtensionInstall,
   scheduleFirstRunOffer,
-  stageExtensionFiles,
-  resourcesExtensionDir,
-  installTargetDir,
   FLAG_NAME,
 };

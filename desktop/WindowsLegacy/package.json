@@ -1,6 +1,6 @@
 {
   "name": "irrigation-legacy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Irrigation Legacy — Windows 7 / 8 / 8.1 host (Electron 22)",
   "main": "main.js",
   "author": "Irrigation",
@@ -114,6 +114,13 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "../../extension/crx-out",
+        "to": "browser-extension-crx",
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "asarUnpack": [
@@ -161,7 +168,7 @@
     },
     "publish": {
       "provider": "generic",
-      "url": "https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.0/"
+      "url": "https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.1/"
     }
   }
 }

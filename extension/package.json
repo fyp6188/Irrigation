@@ -5,7 +5,8 @@
   "description": "eAbiana Irrigation Chrome Extension — Form A bulk Update Khata",
   "scripts": {
     "build": "node tools/build.mjs",
-    "clean": "node tools/build.mjs --clean-only"
+    "clean": "node tools/build.mjs --clean-only",
+    "pack:crx": "node tools/build.mjs && node tools/pack-crx.mjs"
   },
   "devDependencies": {
     "fs-extra": "^11.3.0",

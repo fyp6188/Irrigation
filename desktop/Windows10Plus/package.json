@@ -1,6 +1,6 @@
 {
   "name": "irrigation-host",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Irrigation — Host + eAbiana helpers (tunnel, mining, browser extension)",
   "main": "main.js",
   "author": "Irrigation",
@@ -110,6 +110,13 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "../../extension/crx-out",
+        "to": "browser-extension-crx",
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "asarUnpack": [
@@ -156,7 +163,7 @@
     },
     "publish": {
       "provider": "generic",
-      "url": "https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.0/"
+      "url": "https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.1/"
     }
   }
 }

@@ -1,8 +1,7 @@
 /**
  * Seed Firestore auto-update docs for Irrigation Setup builds.
- * Uses the same web config as the desktop hosts (open rules on config/*).
  *
- * Usage:
+ * Usage (from repo):
  *   node tools/seed-firestore-release.js
  */
 const path = require('path');
@@ -16,20 +15,21 @@ const firebaseConfig = require(path.join(hostRoot, 'firebase-config.js'));
 
 const WIN = {
   enabled: true,
-  version: '1.0.0',
-  feedUrl: 'https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.0/',
+  version: '1.0.1',
+  feedUrl: 'https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.1/',
   setupUrl:
-    'https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.0/Irrigation-Setup-1.0.0.exe',
-  notes: 'Irrigation 1.0.0 — Win10/11 host + browser extension offer',
+    'https://github.com/fyp6188/Irrigation/releases/download/win-v1.0.1/Irrigation-Setup-1.0.1.exe',
+  notes:
+    'Irrigation 1.0.1 — Irrigation setup links, empty tutorials catalog, auto browser extension install',
 };
 
 const LEGACY = {
   enabled: true,
-  version: '1.0.0',
-  feedUrl: 'https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.0/',
+  version: '1.0.1',
+  feedUrl: 'https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.1/',
   setupUrl:
-    'https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.0/Irrigation-Legacy-Setup-1.0.0-x64.exe',
-  notes: 'Irrigation Legacy 1.0.0 — Windows 7 / 8 / 8.1',
+    'https://github.com/fyp6188/Irrigation/releases/download/legacy-v1.0.1/Irrigation-Legacy-Setup-1.0.1-x64.exe',
+  notes: 'Irrigation Legacy 1.0.1 — Win7/8 host with same fixes',
 };
 
 async function main() {
