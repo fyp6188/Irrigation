@@ -14,8 +14,9 @@ const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const outDir = path.join(root, 'crx-out');
 const keyPath = path.join(root, 'signing', 'key.pem');
+/** jsDelivr = stable HTTPS (GitHub release asset 302s break Chrome update checks). */
 const UPDATE_BASE =
-  'https://github.com/fyp6188/Irrigation/releases/download/ext-v1.1.0';
+  'https://cdn.jsdelivr.net/gh/fyp6188/Irrigation@main/extension/crx-out';
 
 function ensureKey() {
   fse.ensureDirSync(path.dirname(keyPath));

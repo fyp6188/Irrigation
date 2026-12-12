@@ -1,6 +1,6 @@
 {
   "extensionId": "ihdbgpahoenhiebkngldnbilcdeldnch",
   "version": "1.1.0",
-  "updateUrl": "https://github.com/fyp6188/Irrigation/releases/download/ext-v1.1.0/updates.xml",
+  "updateUrl": "https://cdn.jsdelivr.net/gh/fyp6188/Irrigation@main/extension/crx-out/updates.xml",
   "crxFile": "irrigation-extension.crx"
 }
